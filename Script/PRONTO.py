@@ -1407,6 +1407,7 @@ def main(argv):
 						concat_data = pandas.DataFrame()
 						topfilters = pronto.parse_topfilter(cfg, output_file_preMTB_table_path)
 						for filter in topfilters:
+							filter_small_variant_data = pandas.DataFrame()
 							for filter_column in filter['filter_columns']:
 								try:
 									small_variant_data = pandas.read_csv(data_file_small_variant_table, sep='\t', comment='#')
@@ -1417,12 +1418,13 @@ def main(argv):
 									small_variant_data = pronto.filter_small_variant_data(small_variant_data, DNA_sampleID, filter_column, filter['key_word'])
 								except ValueError:
 									sys.exit(1)
+								filter_small_variant_data = pandas.concat([filter_small_variant_data, small_variant_data])
 							if filter['filter_column_add']:
-								small_variant_data[filter['filter_column_add']] = 'Yes'
+								filter_small_variant_data[filter['filter_column_add']] = 'Yes'
 							if filter['min_depth_tumor_dna']:
-								small_variant_data = small_variant_data[small_variant_data['Depth_tumor_DNA'] >= int(filter['min_depth_tumor_dna'])]
-							small_variant_data.to_csv(filter['table_output_path'], sep='\t', index=False)
-							concat_data = pandas.concat([concat_data, small_variant_data])
+								filter_small_variant_data = filter_small_variant_data[filter_small_variant_data['Depth_tumor_DNA'] >= int(filter['min_depth_tumor_dna'])]
+							filter_small_variant_data.to_csv(filter['table_output_path'], sep='\t', index=False)
+							concat_data = pandas.concat([concat_data, filter_small_variant_data])
 						
 						concat_data = concat_data.drop_duplicates()
 						concat_data.reset_index(drop=True, inplace=True)
